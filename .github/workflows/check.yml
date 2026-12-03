@@ -15,4 +15,10 @@ jobs:
         env:
           CHROME_BIN: google-chrome
       - run: npm run generate && git diff --exit-code
-      - run: npm pack --dry-run
+      - name: Pack verified npm tarball
+        run: npm pack --ignore-scripts
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: micro-cues-package
+          path: micro-cues-*.tgz
+          if-no-files-found: error
