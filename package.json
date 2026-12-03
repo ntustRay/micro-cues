@@ -1,6 +1,6 @@
 {
   "name": "micro-cues",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Shared, framework-independent UI styles, interaction feedback and opt-in browser audio.",
   "type": "module",
   "exports": {
@@ -8,13 +8,15 @@
     "./action-button": { "types": "./action-button.d.ts", "import": "./action-button.js", "default": "./action-button.js" },
     "./ui.css": { "types": "./ui.css.d.ts", "default": "./ui.css" },
     "./audio": { "types": "./audio.d.ts", "import": "./audio.js", "default": "./audio.js" },
+    "./icons": { "types": "./icons.d.ts", "import": "./icons.js", "default": "./icons.js" },
+    "./motion.css": { "types": "./motion.css.d.ts", "default": "./motion.css" },
     "./recorder": { "types": "./recorder.d.ts", "import": "./recorder.js", "default": "./recorder.js" },
     "./assets/notice.wav": "./assets/notice.wav",
     "./tokens.json": "./tokens.json",
     "./package.json": "./package.json"
   },
-  "sideEffects": ["./ui.css"],
-  "files": ["index.js", "index.d.ts", "ui.css", "ui.css.d.ts", "tokens.json", "action-button.js", "action-button.d.ts", "audio.js", "audio.d.ts", "recorder.js", "recorder.d.ts", "assets/notice.wav"],
+  "sideEffects": ["./ui.css", "./motion.css"],
+  "files": ["index.js", "index.d.ts", "ui.css", "ui.css.d.ts", "tokens.json", "action-button.js", "action-button.d.ts", "audio.js", "audio.d.ts", "icons.js", "icons.d.ts", "motion.css", "motion.css.d.ts", "recorder.js", "recorder.d.ts", "assets/notice.wav"],
   "scripts": {
     "generate": "node scripts/sync-tokens.mjs && node scripts/generate-notice.mjs && npm run build:recorder",
     "build:recorder": "esbuild src/recorder.js --bundle --format=esm --target=es2022 --charset=utf8 --banner:js='// Generated from src/recorder.js. Run npm run build:recorder to update.' --outfile=recorder.js",
