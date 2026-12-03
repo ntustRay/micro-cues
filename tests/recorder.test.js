@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { setImmediate as nextTurn } from "node:timers/promises";
 import { mountRecorder } from "../recorder.js";
 
 function fixture(getStream) {
@@ -50,9 +51,9 @@ function fixture(getStream) {
 test("duration limit produces one playable clip, releases the microphone and revokes on disposal", async () => {
   const widget = fixture();
   widget.record();
-  await Promise.resolve();
+  await nextTurn();
   widget.advance();
-  await Promise.resolve();
+  await nextTurn();
   assert.equal(widget.audio.src, "blob:clip");
   assert.deepEqual(widget.busy, [true, false]);
   assert.equal(widget.stopped(), 1);
@@ -66,7 +67,7 @@ test("a permission response after disposal immediately releases the new stream",
   widget.record();
   widget.dispose();
   allow(widget.stream);
-  await Promise.resolve();
+  await nextTurn();
   assert.equal(widget.stopped(), 1);
   assert.equal(widget.audio.hidden, true);
 });
@@ -74,7 +75,7 @@ test("a permission response after disposal immediately releases the new stream",
 test("permission denial restores controls and explains how to retry", async () => {
   const widget = fixture(async () => { throw new DOMException("Denied", "NotAllowedError"); });
   widget.record();
-  await Promise.resolve();
+  await nextTurn();
   assert.match(widget.status.textContent, /權限/);
   assert.deepEqual(widget.busy, [true, false]);
   widget.dispose();

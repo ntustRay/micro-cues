@@ -1,6 +1,6 @@
 {
   "name": "micro-cues",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Shared, framework-independent UI styles, interaction feedback and opt-in browser audio.",
   "type": "module",
   "exports": {
@@ -16,10 +16,15 @@
   "sideEffects": ["./ui.css"],
   "files": ["index.js", "index.d.ts", "ui.css", "ui.css.d.ts", "tokens.json", "action-button.js", "action-button.d.ts", "audio.js", "audio.d.ts", "recorder.js", "recorder.d.ts", "assets/notice.wav"],
   "scripts": {
-    "generate": "node scripts/sync-tokens.mjs && node scripts/generate-notice.mjs",
+    "generate": "node scripts/sync-tokens.mjs && node scripts/generate-notice.mjs && npm run build:recorder",
+    "build:recorder": "esbuild src/recorder.js --bundle --format=esm --target=es2022 --charset=utf8 --banner:js='// Generated from src/recorder.js. Run npm run build:recorder to update.' --outfile=recorder.js",
     "test": "node scripts/sync-tokens.mjs --check && node --test",
     "test:browser": "node scripts/browser-smoke.mjs",
     "prepack": "npm test"
+  },
+  "devDependencies": {
+    "camera-microphone-kit": "https://codeload.github.com/ntustRay/camera-microphone-kit/tar.gz/e9d5a4f3c1ce69306fc8ebac614d00e591f2e5b1",
+    "esbuild": "0.28.2"
   },
   "repository": { "type": "git", "url": "git+https://github.com/ntustRay/micro-cues.git" },
   "homepage": "https://github.com/ntustRay/micro-cues#readme",
