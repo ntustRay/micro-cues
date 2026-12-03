@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import { actionButtonProps } from 'micro-cues';
-import { createCuePlayer, playCue } from 'micro-cues/audio';
+import { createCuePlayer, cueNames, playCue } from 'micro-cues/audio';
+import { iconPaths } from 'micro-cues/icons';
 import { mountRecorder } from 'micro-cues/recorder';
 
 test('imports in SSR and preserves action state for all consumers', async () => {
@@ -59,6 +60,24 @@ test('cues require unlock and stop cleanly', async (t) => {
   const bus = {};
   assert.ok(playCue(context, bus, "notice"));
   assert.deepEqual(destinations.slice(-2), [bus, bus]);
+  for (const name of cueNames) {
+    const before = nodes.length;
+    assert.ok(playCue(context, bus, name), name);
+    assert.ok(nodes.length > before, name);
+    for (const note of nodes.slice(before)) {
+      assert.ok(note.frequency.value > 0, name);
+      assert.ok(note.at >= context.currentTime && note.end > note.at + .012, name);
+      note.onended();
+    }
+  }
+});
+
+test('public preset names match TypeScript autocomplete', () => {
+  for (const [entry, names] of [['icons', Object.keys(iconPaths)], ['audio', cueNames]]) {
+    const source = readFileSync(new URL('../' + entry + '.d.ts', import.meta.url), 'utf8');
+    const union = source.slice(0, source.indexOf(';'));
+    assert.deepEqual([...union.matchAll(/'([^']+)'/g)].map(match => match[1]).sort(), [...names].sort());
+  }
 });
 
 test('native notification sound is PCM with an accurate WAV header', () => {

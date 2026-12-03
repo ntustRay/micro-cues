@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preset catalog · micro-cues</title>
+<link rel="stylesheet" href="../ui.css">
+<link rel="stylesheet" href="../motion.css">
+<style>
+  :root { color-scheme: light dark; font: 100%/1.45 system-ui, sans-serif; --accent: light-dark(#2350a1, #a9c6ff); }
+  body { max-width: 70rem; margin: auto; padding: 2rem clamp(1rem, 4vw, 4rem); }
+  h1 { font-size: clamp(2rem, 5vw, 3.5rem); margin: 0; letter-spacing: -.045em; }
+  h2 { margin: 2.5rem 0 .75rem; }
+  nav, .actions { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; }
+  a, svg { color: var(--accent); }
+  .grid { list-style: none; display: grid; grid-template-columns: repeat(auto-fill,minmax(8.5rem,1fr)); gap: .5rem; padding: 0; }
+  .tile { display: flex; align-items: center; gap: .5rem; padding: .65rem; border: 1px solid color-mix(in srgb, currentColor 24%, transparent); border-radius: .5rem; }
+  .tile svg { flex: none; width: 1.35rem; height: 1.35rem; }
+  .grid .mc-button { justify-content: start; font-size: .85rem; }
+  .grid .mc-button:active { background: color-mix(in srgb, var(--accent) 16%, Canvas); }
+  #sample { display: inline-flex; padding: .65rem; font-size: 2rem; }
+</style>
+<main>
+  <h1>Preset catalog</h1>
+  <nav aria-label="Presets"><a href="#icons">Icons</a><a href="#sounds">Sounds</a><a href="#motion">Motion</a></nav>
+  <h2 id="icons">Icons</h2><ul id="icon-list" class="grid"></ul>
+  <h2 id="sounds">Sounds</h2>
+  <p>Select a cue to hear it.</p><div id="sound-list" class="grid"></div>
+  <p id="audio-status" role="status"></p>
+  <h2 id="motion">Motion</h2>
+  <div class="actions"><span id="sample"></span><button type="button" class="mc-button" id="stop">Stop animation</button><output id="motion-status"></output></div>
+  <div id="motion-list" class="grid"></div>
+</main>
+<script type="module">
+  import { createIcon, iconPaths } from '../icons.js';
+  import { createCuePlayer, cueNames } from '../audio.js';
+
+  const byId = id => document.getElementById(id);
+  for (const name of Object.keys(iconPaths)) {
+    const item = document.createElement('li');
+    item.className = 'tile';
+    item.append(createIcon(name), name);
+    byId('icon-list').append(item);
+  }
+  function addButton(container, name, icon, activate) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'mc-button';
+    button.append(createIcon(icon), name);
+    button.addEventListener('click', activate);
+    container.append(button);
+  }
+  const player = createCuePlayer();
+  for (const name of cueNames) {
+    addButton(byId('sound-list'), name, 'play', async () => {
+      const played = await player.unlock() && player.play(name);
+      byId('audio-status').textContent = played ? name : 'Audio unavailable.';
+    });
+  }
+  const motions = [
+    'rise-in', 'drop-in', 'slide-in-left', 'slide-in-right', 'zoom-in', 'settle-in', 'pop-in', 'unfold',
+    'pulse', 'bounce', 'shake', 'nod', 'wiggle', 'ring', 'nudge-left', 'nudge-right',
+    'breathe', 'float', 'rock', 'blink-soft',
+  ];
+  const sample = byId('sample');
+  sample.append(createIcon('star'));
+  byId('stop').addEventListener('click', () => {
+    sample.className = '';
+    byId('motion-status').value = 'Stopped';
+  });
+  for (const name of motions) {
+    addButton(byId('motion-list'), name, 'replay', () => {
+      sample.className = '';
+      void sample.offsetWidth; // Restart even when replaying the same preset.
+      sample.className = 'mc-' + name;
+      byId('motion-status').value = matchMedia('(prefers-reduced-motion: reduce)').matches
+        ? name + ' (reduced motion enabled)' : name;
+    });
+  }
+</script>
+</html>

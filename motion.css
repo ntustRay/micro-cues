@@ -1,0 +1,51 @@
+@layer micro-cues {
+  @media (prefers-reduced-motion: no-preference) {
+    /* Entrances finish in the element's natural position. */
+    .mc-rise-in { animation: mc-rise-in 180ms ease-out; }
+    .mc-drop-in { animation: mc-drop-in 180ms ease-out; }
+    .mc-slide-in-left { animation: mc-slide-in-left 200ms ease-out; }
+    .mc-slide-in-right { animation: mc-slide-in-right 200ms ease-out; }
+    .mc-zoom-in { animation: mc-zoom-in 190ms ease-out; }
+    .mc-settle-in { animation: mc-settle-in 220ms ease-out; }
+    .mc-pop-in { animation: mc-pop-in 250ms ease-out; }
+    .mc-unfold { animation: mc-unfold 210ms ease-out; }
+    /* Feedback plays once. */
+    .mc-pulse { animation: mc-pulse 300ms ease-in-out; }
+    .mc-bounce { animation: mc-bounce 400ms ease-out; }
+    .mc-shake { animation: mc-shake 280ms ease-in-out; }
+    .mc-nod { animation: mc-nod 320ms ease-in-out; }
+    .mc-wiggle { animation: mc-wiggle 360ms ease-in-out; }
+    .mc-ring { animation: mc-ring 480ms ease-in-out; transform-origin: 50% 15%; }
+    .mc-nudge-left { animation: mc-nudge-left 260ms ease-out; }
+    .mc-nudge-right { animation: mc-nudge-right 260ms ease-out; }
+    /* Ambient indicators repeat while the class is present. */
+    .mc-breathe { animation: mc-breathe 1.8s ease-in-out infinite; }
+    .mc-float { animation: mc-float 1.6s ease-in-out infinite; }
+    .mc-rock { animation: mc-rock 1.4s ease-in-out infinite; }
+    .mc-blink-soft { animation: mc-blink-soft 1.5s ease-in-out infinite; }
+  }
+
+  @keyframes mc-rise-in { from { opacity: 0; translate: 0 .5em; } }
+  @keyframes mc-drop-in { from { opacity: 0; translate: 0 -.5em; } }
+  @keyframes mc-slide-in-left { from { opacity: 0; translate: -.8em 0; } }
+  @keyframes mc-slide-in-right { from { opacity: 0; translate: .8em 0; } }
+  @keyframes mc-zoom-in { from { opacity: 0; scale: .85; } }
+  @keyframes mc-settle-in { from { opacity: 0; scale: 1.12; } }
+  @keyframes mc-pop-in {
+    0% { opacity: 0; scale: .8; }
+    70% { scale: 1.05; }
+  }
+  @keyframes mc-unfold { from { clip-path: inset(0 0 100%); } to { clip-path: inset(0); } }
+  @keyframes mc-pulse { 50% { scale: 1.08; } }
+  @keyframes mc-bounce { 38% { translate: 0 -.35em; } 72% { translate: 0 -.1em; } 58% { translate: 0 0; } }
+  @keyframes mc-shake { 20%, 60% { translate: -.18em 0; } 40%, 80% { translate: .18em 0; } }
+  @keyframes mc-nod { 30%, 70% { translate: 0 .14em; } 50% { translate: 0 -.08em; } }
+  @keyframes mc-wiggle { 25% { rotate: -7deg; } 60% { rotate: 5deg; } }
+  @keyframes mc-ring { 18%, 54% { rotate: 13deg; } 36% { rotate: -11deg; } 72% { rotate: -5deg; } }
+  @keyframes mc-nudge-left { 45% { translate: -.3em 0; } }
+  @keyframes mc-nudge-right { 45% { translate: .3em 0; } }
+  @keyframes mc-breathe { 50% { scale: .94; opacity: .72; } }
+  @keyframes mc-float { 50% { translate: 0 -.25em; } }
+  @keyframes mc-rock { 25% { rotate: -5deg; } 75% { rotate: 5deg; } }
+  @keyframes mc-blink-soft { 50% { opacity: .5; } }
+}

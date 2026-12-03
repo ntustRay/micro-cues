@@ -50,6 +50,40 @@ import { actionButtonProps } from "micro-cues/action-button";
 
 `outcome` accepts `idle`, `success` and `error`. The same API is available from the package root. The root entry point contains only button feedback.
 
+## Icons and motion presets
+
+[Browse the preset catalog](examples/presets.html). To try it from a checkout, run `python3 -m http.server 8000` at the repository root and open [the local preview](http://localhost:8000/examples/presets.html). Each sound has a play button. Select a motion to replay it on the star.
+
+`micro-cues/icons` exposes 78 outline icons for navigation, editing, media, collaboration, learning and data tools. The icons use a 24 × 24 viewBox and inherit the surrounding text color and size.
+
+```js
+import { createIcon } from "micro-cues/icons";
+
+const button = document.querySelector("#save");
+button.prepend(createIcon("save")); // Decorative beside a visible button label.
+const recording = createIcon("mic", { label: "Recording" }); // Standalone named image.
+```
+
+For React or server rendering, use the path data directly.
+
+```jsx
+import { iconPaths } from "micro-cues/icons";
+
+<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none"
+  stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"
+  aria-hidden="true" focusable="false">
+  <path d={iconPaths["bar-chart"]} />
+</svg>
+```
+
+Import `micro-cues/motion.css` to enable the additional animation classes. Apply them to a block or inline-block element. The ambient indicators run until the class is removed. With reduced motion enabled, the element stays in its natural state.
+
+| Use | Classes |
+| --- | --- |
+| Entrances | `mc-rise-in`, `mc-drop-in`, `mc-slide-in-left`, `mc-slide-in-right`, `mc-zoom-in`, `mc-settle-in`, `mc-pop-in`, `mc-unfold` |
+| One-time feedback | `mc-pulse`, `mc-bounce`, `mc-shake`, `mc-nod`, `mc-wiggle`, `mc-ring`, `mc-nudge-left`, `mc-nudge-right` |
+| Ambient indicators | `mc-breathe`, `mc-float`, `mc-rock`, `mc-blink-soft` |
+
 ## Opt-in audio
 
 Import audio from its own entry point in applications with sound preferences. Call `unlock()` directly during a user gesture, then play a cue once the application's operation completes.
@@ -67,7 +101,16 @@ function onComplete() { sounds.play("complete"); }
 function onUnmount() { sounds.dispose(); }
 ```
 
-Cues are `success`, `complete` and `notice`. `unlock()` and `play()` return false when audio is unavailable. Apps that own an audio graph can call `playCue(context, destination, name, volume?)` on a running context and route the cue through their own gain controls. Desktop apps can bundle `micro-cues/assets/notice.wav` (mono PCM, 22,050 Hz).
+Import `cueNames` from `micro-cues/audio` to enumerate all 30 synthesized cues.
+
+| Use | Cue names |
+| --- | --- |
+| Results | `success`, `complete`, `notice`, `save`, `warning`, `error` |
+| Learning | `correct`, `incorrect`, `hint`, `retry`, `streak`, `level-up`, `achievement`, `checkpoint`, `reveal`, `countdown` |
+| Controls | `tap`, `select`, `toggle-on`, `toggle-off`, `open`, `close`, `next`, `previous` |
+| Communication and timing | `message`, `join`, `leave`, `record-start`, `record-stop`, `timer` |
+
+`unlock()` and `play()` return false when audio is unavailable. Apps that own an audio graph can call `playCue(context, destination, name, volume?)` on a running context and route the cue through their own gain controls. Desktop apps can bundle `micro-cues/assets/notice.wav` (mono PCM, 22,050 Hz).
 
 ## Microphone practice
 
