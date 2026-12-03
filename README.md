@@ -1,5 +1,89 @@
 # micro-cues
 
-共用的介面元件樣式、動態效果與選用的 Web Audio 音效。支援原生 HTML、React、Vue 和其他可使用標準 HTML 元素的環境。
+Small, opt-in UI styles and interaction feedback for HTML, React and Vue. The package ships standard CSS, browser ES modules, TypeScript declarations and a short PCM reminder sound. It has zero runtime dependencies.
 
-匯入 `micro-cues/ui.css` 後，在原生按鈕或輸入欄位上加上 `mc-button`、`mc-field` 等 class。樣式只套用在明確使用這些 class 的元素上。`micro-cues/audio` 提供獨立的聲音控制器。
+## Install
+
+```sh
+npm install micro-cues
+```
+
+## Shared controls
+
+Import the stylesheet once in the application entry point.
+
+```js
+import "micro-cues/ui.css";
+```
+
+```html
+<div class="mc-field-group">
+  <label for="query">Search</label>
+  <input id="query" class="mc-field" type="search">
+</div>
+<button type="button" class="mc-button mc-press" data-variant="primary">Apply</button>
+<p role="status" class="mc-status"></p>
+```
+
+| Classes | Use |
+| --- | --- |
+| `mc-button`, `mc-icon-button` | Native buttons. Give icon-only buttons an accessible name. |
+| `mc-field`, `mc-field-group`, `mc-field-hint` | Text input, select or textarea with its associated label and description. |
+| `mc-checkbox`, `mc-radio`, `mc-range` | Native form controls with the app's accent color. |
+| `mc-panel`, `mc-toolbar`, `mc-badge` | Panel, wrapping group of controls and compact label. |
+| `mc-status`, `mc-toast` | Inline results or transient messages. Supply a status region and control timing in the app. |
+| `mc-dialog` | Native dialog opened with `showModal()`. Give it an accessible title and a close action. |
+| `mc-focus`, `mc-press`, `mc-fade-in`, `mc-spin`, `mc-spinner`, `mc-sr-only` | Focus, active feedback, entry animation, rotation, loading indicator and screen-reader text. |
+
+Animation follows the user's reduced-motion preference. Styles live in the `micro-cues` cascade layer, so applications can style controls in their own stylesheets. Override `--mc-accent`, `--mc-on-accent`, `--mc-surface`, `--mc-text`, `--mc-border`, `--mc-focus`, `--mc-radius`, `--mc-gap`, `--mc-space` or `--mc-min-height` on an application container. Native apps can read the equivalent dimensions from `micro-cues/tokens.json` in logical pixels.
+
+For operations with a pending and settled state, `actionButtonProps(pending, outcome)` exports the matching `aria-busy` and `data-mr-action` attributes. The caller controls labels and whether pressing the button can start another operation.
+
+```jsx
+import { actionButtonProps } from "micro-cues/action-button";
+
+<button className="mc-button mr-action-button" disabled={saving}
+  {...actionButtonProps(saving, outcome)}>
+  Save
+</button>
+```
+
+`outcome` accepts `idle`, `success` and `error`. The same API is available from the package root. The root entry point contains only button feedback.
+
+## Opt-in audio
+
+Import audio from its own entry point in applications with sound preferences. Call `unlock()` directly during a user gesture, then play a cue once the application's operation completes.
+
+```js
+import { createCuePlayer } from "micro-cues/audio";
+
+const sounds = createCuePlayer({ volume: 0.15 });
+enableSound.addEventListener("click", async () => {
+  if (await sounds.unlock()) sounds.play("notice");
+});
+// After the user's operation succeeds:
+function onComplete() { sounds.play("complete"); }
+// Dispose on component or view teardown.
+function onUnmount() { sounds.dispose(); }
+```
+
+Cues are `success`, `complete` and `notice`. `unlock()` and `play()` return false when audio is unavailable. Apps that own an audio graph can call `playCue(context, destination, name, volume?)` on a running context and route the cue through their own gain controls. Desktop apps can bundle `micro-cues/assets/notice.wav` (mono PCM, 22,050 Hz).
+
+## Microphone practice
+
+```js
+import { mountRecorder } from "micro-cues/recorder";
+
+const unmount = mountRecorder(document.querySelector("#practice"), { maxSeconds: 60 });
+// Call unmount() when leaving the exercise.
+```
+
+The recorder requests permission after the user activates its record button and provides local playback with Traditional Chinese controls. It needs a secure browser context and support for getUserMedia and MediaRecorder. `beforeRecord` and `beforePlayback` let the application stop its own narration. `onBusyChange` follows the permission request and recording session. The widget releases microphone tracks after recording and releases the recording URL when a new clip replaces it or the widget is removed.
+
+## Static and offline apps
+
+The installed package contains standalone `ui.css`, `action-button.js`, `audio.js` and `recorder.js` files. A static site can copy the entries it uses to its assets directory during its build and reference them locally. A native app can package the WAV and JSON files directly.
+
+## Development
+
+With Node.js 22 or newer, run `npm test` for the module and recorder tests and `npm run test:browser` for the CSS smoke test. Set `CHROME_BIN` to the path of a Chromium browser when needed. After editing the dimensions or notification sound source, run `npm run generate` and commit the generated assets. `npm pack --dry-run` lists the public files.

@@ -1,0 +1,27 @@
+{
+  "name": "micro-cues",
+  "version": "0.1.0",
+  "description": "Shared, framework-independent UI styles, interaction feedback and opt-in browser audio.",
+  "type": "module",
+  "exports": {
+    ".": { "types": "./index.d.ts", "import": "./index.js", "default": "./index.js" },
+    "./action-button": { "types": "./action-button.d.ts", "import": "./action-button.js", "default": "./action-button.js" },
+    "./ui.css": { "types": "./ui.css.d.ts", "default": "./ui.css" },
+    "./audio": { "types": "./audio.d.ts", "import": "./audio.js", "default": "./audio.js" },
+    "./recorder": { "types": "./recorder.d.ts", "import": "./recorder.js", "default": "./recorder.js" },
+    "./assets/notice.wav": "./assets/notice.wav",
+    "./tokens.json": "./tokens.json",
+    "./package.json": "./package.json"
+  },
+  "sideEffects": ["./ui.css"],
+  "files": ["index.js", "index.d.ts", "ui.css", "ui.css.d.ts", "tokens.json", "action-button.js", "action-button.d.ts", "audio.js", "audio.d.ts", "recorder.js", "recorder.d.ts", "assets/notice.wav"],
+  "scripts": {
+    "generate": "node scripts/sync-tokens.mjs && node scripts/generate-notice.mjs",
+    "test": "node scripts/sync-tokens.mjs --check && node --test",
+    "test:browser": "node scripts/browser-smoke.mjs",
+    "prepack": "npm test"
+  },
+  "repository": { "type": "git", "url": "git+https://github.com/ntustRay/micro-cues.git" },
+  "homepage": "https://github.com/ntustRay/micro-cues#readme",
+  "keywords": ["ui", "css", "design-tokens", "web-audio", "micro-interactions", "typescript"]
+}
