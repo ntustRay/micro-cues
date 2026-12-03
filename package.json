@@ -1,20 +1,54 @@
 {
   "name": "micro-cues",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Shared, framework-independent UI styles, interaction feedback and opt-in browser audio.",
   "type": "module",
   "exports": {
-    ".": { "types": "./index.d.ts", "import": "./index.js", "default": "./index.js" },
-    "./action-button": { "types": "./action-button.d.ts", "import": "./action-button.js", "default": "./action-button.js" },
-    "./ui.css": { "types": "./ui.css.d.ts", "default": "./ui.css" },
-    "./audio": { "types": "./audio.d.ts", "import": "./audio.js", "default": "./audio.js" },
-    "./recorder": { "types": "./recorder.d.ts", "import": "./recorder.js", "default": "./recorder.js" },
+    ".": {
+      "types": "./index.d.ts",
+      "import": "./index.js",
+      "default": "./index.js"
+    },
+    "./action-button": {
+      "types": "./action-button.d.ts",
+      "import": "./action-button.js",
+      "default": "./action-button.js"
+    },
+    "./ui.css": {
+      "types": "./ui.css.d.ts",
+      "default": "./ui.css"
+    },
+    "./audio": {
+      "types": "./audio.d.ts",
+      "import": "./audio.js",
+      "default": "./audio.js"
+    },
+    "./recorder": {
+      "types": "./recorder.d.ts",
+      "import": "./recorder.js",
+      "default": "./recorder.js"
+    },
     "./assets/notice.wav": "./assets/notice.wav",
     "./tokens.json": "./tokens.json",
     "./package.json": "./package.json"
   },
-  "sideEffects": ["./ui.css"],
-  "files": ["index.js", "index.d.ts", "ui.css", "ui.css.d.ts", "tokens.json", "action-button.js", "action-button.d.ts", "audio.js", "audio.d.ts", "recorder.js", "recorder.d.ts", "assets/notice.wav"],
+  "sideEffects": [
+    "./ui.css"
+  ],
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "ui.css",
+    "ui.css.d.ts",
+    "tokens.json",
+    "action-button.js",
+    "action-button.d.ts",
+    "audio.js",
+    "audio.d.ts",
+    "recorder.js",
+    "recorder.d.ts",
+    "assets/notice.wav"
+  ],
   "scripts": {
     "generate": "node scripts/sync-tokens.mjs && node scripts/generate-notice.mjs && npm run build:recorder",
     "build:recorder": "esbuild src/recorder.js --bundle --format=esm --target=es2022 --charset=utf8 --banner:js='// Generated from src/recorder.js. Run npm run build:recorder to update.' --outfile=recorder.js",
@@ -26,7 +60,17 @@
     "camera-microphone-kit": "https://codeload.github.com/ntustRay/camera-microphone-kit/tar.gz/e9d5a4f3c1ce69306fc8ebac614d00e591f2e5b1",
     "esbuild": "0.28.2"
   },
-  "repository": { "type": "git", "url": "git+https://github.com/ntustRay/micro-cues.git" },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ntustRay/micro-cues.git"
+  },
   "homepage": "https://github.com/ntustRay/micro-cues#readme",
-  "keywords": ["ui", "css", "design-tokens", "web-audio", "micro-interactions", "typescript"]
+  "keywords": [
+    "ui",
+    "css",
+    "design-tokens",
+    "web-audio",
+    "micro-interactions",
+    "typescript"
+  ]
 }
