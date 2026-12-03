@@ -1,0 +1,62 @@
+name: Publish to npm
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - package.json
+      - .github/workflows/publish.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: micro-cues-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - run: npm test
+      - run: npm run test:browser
+        env:
+          CHROME_BIN: google-chrome
+      - run: npm run generate && git diff --exit-code
+      - name: Publish and verify the exact tarball
+        shell: bash
+        run: |
+          set -euo pipefail
+          version=$(node -p "require('./package.json').version")
+          npm pack --json --ignore-scripts > "$RUNNER_TEMP/pack.json"
+          archive=$(jq -er '.[0].filename' "$RUNNER_TEMP/pack.json")
+          integrity=$(jq -er '.[0].integrity' "$RUNNER_TEMP/pack.json")
+          endpoint="https://registry.npmjs.org/micro-cues/$version"
+          metadata="$RUNNER_TEMP/registry.json"
+          status=$(curl --silent --show-error --retry 3 --max-time 30 -o "$metadata" -w '%{http_code}' "$endpoint")
+          case "$status" in
+            200) test "$(jq -er '.dist.integrity' "$metadata")" = "$integrity" ;;
+            404) npm publish "./$archive" --access public --provenance --ignore-scripts ;;
+            *) echo "npm returned HTTP $status" >&2; exit 1 ;;
+          esac
+          for delay in 0 2 4 8 16; do
+            sleep "$delay"
+            if curl --fail --silent --show-error --max-time 20 "$endpoint" -o "$metadata" &&
+              test "$(jq -er '.dist.integrity' "$metadata")" = "$integrity"; then
+              exit 0
+            fi
+          done
+          exit 1
