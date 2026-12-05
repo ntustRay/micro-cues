@@ -89,3 +89,7 @@ The installed package contains standalone `ui.css`, `action-button.js`, `audio.j
 The recorder source in `src/recorder.js` uses `camera-microphone-kit` to request and release the microphone. Run `npm run build:recorder` after editing it to refresh the standalone module for static apps.
 
 With Node.js 22 or newer, run `npm ci`, then `npm test` for the module and recorder tests and `npm run test:browser` for the CSS smoke test. Set `CHROME_BIN` to the path of a Chromium browser when needed. After editing the dimensions or notification sound source, run `npm run generate` and commit the generated assets. `npm pack --dry-run` lists the public files.
+
+## 開發導覽
+
+[專案架構與程式流程](agents/architecture/README.md) · [Agent 開發規則](AGENTS.md) · [專案待辦](TODO.md)

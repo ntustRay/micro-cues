@@ -1,0 +1,25 @@
+{
+  "publishWorkflow": true,
+  "annotations": [
+    {
+      "from": "scripts",
+      "to": ".",
+      "kind": "generate",
+      "label": "將共用 token 轉成 CSS 尺寸",
+      "evidence": {
+        "path": "scripts/sync-tokens.mjs",
+        "fragment": "const declarations = ["
+      }
+    },
+    {
+      "from": "tests",
+      "to": ".",
+      "kind": "test",
+      "label": "錄音測試使用已打包的公開入口",
+      "evidence": {
+        "path": "tests/recorder.test.js",
+        "fragment": "import { mountRecorder } from \"../recorder.js\";"
+      }
+    }
+  ]
+}
