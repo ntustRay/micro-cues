@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "kind": "library",
+  "entrypoints": [
+    {
+      "path": "index.js",
+      "purpose": "根入口只匯出按鈕回饋"
+    },
+    {
+      "path": "src/recorder.js",
+      "purpose": "錄音元件原始碼與串流釋放"
+    },
+    {
+      "path": "audio.js",
+      "purpose": "使用者手勢解鎖與提示音播放"
+    },
+    {
+      "path": "tokens.json",
+      "purpose": "跨平台共用的視覺尺寸"
+    },
+    {
+      "path": "agents/architecture/README.md",
+      "purpose": "專案架構、主要流程與修改入口"
+    }
+  ],
+  "commands": {
+    "test": "npm test",
+    "browser": "npm run test:browser"
+  }
+}
