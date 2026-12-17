@@ -74,11 +74,11 @@ Cues are `success`, `complete` and `notice`. `unlock()` and `play()` return fals
 ```js
 import { mountRecorder } from "micro-cues/recorder";
 
-const unmount = mountRecorder(document.querySelector("#practice"), { maxSeconds: 60 });
+const unmount = mountRecorder(document.querySelector("#practice"), { maxSeconds: 60, locale: "en" });
 // Call unmount() when leaving the exercise.
 ```
 
-The recorder requests permission after the user activates its record button and provides local playback with Traditional Chinese controls. It needs a secure browser context and support for getUserMedia and MediaRecorder. `beforeRecord` and `beforePlayback` let the application stop its own narration. `onBusyChange` follows the permission request and recording session. The widget releases microphone tracks after recording and releases the recording URL when a new clip replaces it or the widget is removed.
+The recorder requests permission after the user activates its record button and provides local playback in Traditional Chinese (default `zh-TW`), English (`en`) or Japanese (`ja`). The language applies to the countdown, accessible names and feedback too. Canceling while permission is pending abandons the request in the widget. The browser may still show its prompt, but a late grant is immediately released. Delete a clip to revoke its playback URL and return focus to the record button. It needs a secure browser context and support for getUserMedia and MediaRecorder. `beforeRecord` and `beforePlayback` let the application stop its own narration. `onBusyChange` follows the permission request and recording session. The widget releases microphone tracks after recording and releases the recording URL when a new clip replaces it or the widget is removed.
 
 ## Static and offline apps
 
