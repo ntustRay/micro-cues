@@ -22,6 +22,7 @@ addEventListener('load', () => {
   document.querySelector('output').textContent = JSON.stringify({
     button: style('.mc-button').display, radius: style('.mc-button').borderRadius,
     hidden: style('#hidden').display, dialog: dialog.matches(':modal'),
+    prefersReduced: matchMedia('(prefers-reduced-motion: reduce)').matches,
     spinner: style('.mc-spinner').animationName,
     legacyBusy: style('.mr-action-button','::after').visibility,
   });
@@ -43,9 +44,13 @@ try {
     args.push('http://127.0.0.1:' + server.address().port);
     const { stdout } = await promisify(execFile)(process.env.CHROME_BIN || 'chromium', args, { timeout: 30000 });
     const rendered = JSON.parse(stdout.match(/<output>([^<]*)<\/output>/)?.[1] || '{}');
-    assert.deepEqual(rendered, {
+    // The default run inherits the user's OS setting. The forced run must always reduce motion.
+    const { prefersReduced, ...controls } = rendered;
+    assert.equal(typeof prefersReduced, 'boolean');
+    if (reduced) assert.equal(prefersReduced, true);
+    assert.deepEqual(controls, {
       button: 'inline-flex', radius: '3px', hidden: 'none', dialog: true,
-      spinner: reduced ? 'none' : 'mc-rotate', legacyBusy: 'visible',
+      spinner: prefersReduced ? 'none' : 'mc-rotate', legacyBusy: 'visible',
     });
   }
   console.log('Verified CSS cascade, native dialog, hidden controls, spinner and reduced motion.');

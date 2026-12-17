@@ -1,4 +1,6 @@
 export interface RecorderOptions {
+  /** Language for controls, accessible names, and messages. Defaults to zh-TW. */
+  locale?: "zh-TW" | "en" | "ja";
   maxSeconds?: number;
   beforeRecord?: () => void;
   beforePlayback?: () => void;
