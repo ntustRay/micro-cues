@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preset catalog · micro-cues</title>
+<link rel="stylesheet" href="../ui.css">
+<link rel="stylesheet" href="../motion.css">
+<style>
+  :root { color-scheme: light dark; font: 100%/1.45 system-ui, sans-serif; --accent: light-dark(#2350a1, #a9c6ff); }
+  header { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; margin-bottom:1rem }
+  #filter { width: min(100%, 24rem); }
+  .tile[hidden] { display:none; }
+  nav a { padding: .5rem 0; }
+  .grid button, .tile { overflow-wrap: anywhere; }
+  .actions { position: sticky; top:0; background: Canvas; z-index:1; padding:.5rem 0; }
+  body { max-width: 70rem; margin: auto; padding: 2rem clamp(1rem, 4vw, 4rem); }
+  h1 { font-size: clamp(2rem, 5vw, 3.5rem); margin: 0; letter-spacing: -.045em; }
+  h2 { margin: 2.5rem 0 .75rem; }
+  nav, .actions { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; }
+  a, svg { color: var(--accent); }
+  .grid { list-style: none; display: grid; grid-template-columns: repeat(auto-fill,minmax(8.5rem,1fr)); gap: .5rem; padding: 0; }
+  .tile { display: flex; align-items: center; gap: .5rem; padding: .65rem; border: 1px solid color-mix(in srgb, currentColor 24%, transparent); border-radius: .5rem; }
+  .tile svg { flex: none; width: 1.35rem; height: 1.35rem; }
+  .grid .mc-button { justify-content: start; font-size: .85rem; }
+  .grid .mc-button:active { background: color-mix(in srgb, var(--accent) 16%, Canvas); }
+  #sample { display: inline-flex; padding: .65rem; font-size: 2rem; }
+</style>
+<main>
+  <header><h1>Preset catalog</h1>
+    <select id="language" class="mc-field" aria-label="Language / 語言"><option value="en">English</option><option value="zh-Hant">繁體中文</option></select>
+  </header>
+  <nav aria-label="Presets"><a href="#icons">Icons</a><a href="#sounds">Sounds</a><a href="#motion">Motion</a></nav>
+  <h2 id="icons">Icons</h2><input type="search" class="mc-field" id="filter" aria-label="Search icons" placeholder="Search icons"><output id="count" aria-live="polite"></output><ul id="icon-list" class="grid"></ul>
+  <h2 id="sounds">Sounds</h2>
+  <p id="guide">Select a cue to hear it.</p><div id="sound-list" class="grid"></div>
+  <p id="audio-status" role="status"></p>
+  <h2 id="motion">Motion</h2>
+  <div class="actions"><span id="sample"></span><button type="button" class="mc-button" id="stop">Stop animation</button><output id="motion-status"></output></div>
+  <div id="motion-list" class="grid"></div>
+</main>
+<script type="module">
+  import { createIcon, iconPaths } from '../icons.js';
+  import { createCuePlayer, cueNames } from '../audio.js';
+
+  const byId = id => document.getElementById(id);
+  const language = byId('language');
+  const chinese = () => language.value === 'zh-Hant';
+  const local = (en, zh) => chinese() ? zh : en;
+  const filter = byId('filter');
+  function translate() {
+    document.documentElement.lang = language.value;
+    document.title = local('Preset catalog','預設效果目錄') + ' · micro-cues';
+    document.querySelector('h1').textContent = local('Preset catalog','預設效果目錄');
+    document.querySelector('nav').setAttribute('aria-label', local('Presets','效果分類'));
+    for (const [id, en, zh] of [['icons','Icons','圖示'],['sounds','Sounds','音效'],['motion','Motion','動畫']]) {
+      document.querySelector('a[href="#' + id + '"]').textContent = byId(id).textContent = local(en, zh);
+    }
+    byId('guide').textContent = local('Select a cue to hear it.', '點選音效名稱即可試聽。');
+    byId('stop').textContent = local('Stop animation','停止動畫');
+    filter.placeholder = local('Search icon names','搜尋圖示英文名稱');
+    filter.setAttribute('aria-label', filter.placeholder);
+    byId('audio-status').textContent = '';
+    byId('motion-status').value = '';
+  }
+  language.value = /^zh(?:-|$)/i.test(navigator.language) ? 'zh-Hant' : 'en';
+  language.addEventListener('change', translate);
+  translate();
+  for (const name of Object.keys(iconPaths)) {
+    const item = document.createElement('li');
+    item.className = 'tile';
+    item.append(createIcon(name), name);
+    byId('icon-list').append(item);
+  }
+  function filterIcons() {
+    const term = filter.value.trim().toLowerCase();
+    const items = byId('icon-list').children;
+    let shown = 0;
+    for (const item of items) {
+      item.hidden = !item.textContent.includes(term);
+      if (!item.hidden) shown++;
+    }
+    byId('count').value = ' ' + shown + ' / ' + items.length;
+  }
+  filter.addEventListener('input', filterIcons);
+  filterIcons();
+  function addButton(container, name, icon, activate) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'mc-button';
+    button.append(createIcon(icon), name);
+    button.addEventListener('click', activate);
+    container.append(button);
+  }
+  const player = createCuePlayer();
+  for (const name of cueNames) {
+    addButton(byId('sound-list'), name, 'play', async () => {
+      const played = await player.unlock() && player.play(name);
+      byId('audio-status').textContent = played ? name : local('Audio unavailable.', '無法播放音效。');
+    });
+  }
+  const motions = [
+    'rise-in', 'drop-in', 'slide-in-left', 'slide-in-right', 'zoom-in', 'settle-in', 'pop-in', 'unfold',
+    'pulse', 'bounce', 'shake', 'nod', 'wiggle', 'ring', 'nudge-left', 'nudge-right',
+    'breathe', 'float', 'rock', 'blink-soft',
+  ];
+  const sample = byId('sample');
+  sample.append(createIcon('star'));
+  byId('stop').addEventListener('click', () => {
+    sample.className = '';
+    byId('motion-status').value = local('Stopped','已停止');
+  });
+  for (const name of motions) {
+    addButton(byId('motion-list'), name, 'replay', () => {
+      sample.className = '';
+      void sample.offsetWidth; // Restart even when replaying the same preset.
+      sample.className = 'mc-' + name;
+      byId('motion-status').value = matchMedia('(prefers-reduced-motion: reduce)').matches
+        ? name + local(' (reduced motion enabled)', '（已啟用減少動態效果）') : name;
+    });
+  }
+</script>
+</html>

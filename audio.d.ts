@@ -1,4 +1,9 @@
-export type CueName = 'success' | 'complete' | 'notice';
+export type CueName =
+  | 'success' | 'complete' | 'notice' | 'correct' | 'incorrect' | 'hint' | 'retry' | 'streak'
+  | 'level-up' | 'achievement' | 'checkpoint' | 'reveal' | 'countdown' | 'tap' | 'select'
+  | 'toggle-on' | 'toggle-off' | 'open' | 'close' | 'next' | 'previous' | 'save' | 'warning'
+  | 'error' | 'message' | 'join' | 'leave' | 'record-start' | 'record-stop' | 'timer';
+export declare const cueNames: readonly CueName[];
 export interface CuePlayer {
   /** Call directly during a user gesture before playing a cue. */
   unlock(): Promise<boolean>;

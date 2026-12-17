@@ -30,10 +30,20 @@
     },
     "./assets/notice.wav": "./assets/notice.wav",
     "./tokens.json": "./tokens.json",
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./icons": {
+      "types": "./icons.d.ts",
+      "import": "./icons.js",
+      "default": "./icons.js"
+    },
+    "./motion.css": {
+      "types": "./motion.css.d.ts",
+      "default": "./motion.css"
+    }
   },
   "sideEffects": [
-    "./ui.css"
+    "./ui.css",
+    "./motion.css"
   ],
   "files": [
     "index.js",
@@ -47,7 +57,11 @@
     "audio.d.ts",
     "recorder.js",
     "recorder.d.ts",
-    "assets/notice.wav"
+    "assets/notice.wav",
+    "icons.js",
+    "icons.d.ts",
+    "motion.css",
+    "motion.css.d.ts"
   ],
   "scripts": {
     "generate": "node scripts/sync-tokens.mjs && node scripts/generate-notice.mjs && npm run build:recorder",
