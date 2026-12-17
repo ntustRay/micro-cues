@@ -1,0 +1,90 @@
+{
+  "schema": "repotrail/workflow-v1",
+  "snapshotId": "e2c019238f9b7e142a33e0d3040a606e468cb3810fc28fc9c10744f3e324ac1b",
+  "partial": false,
+  "totals": {
+    "modules": 5,
+    "connections": 3,
+    "annotations": 2
+  },
+  "modules": [
+    {
+      "id": ".",
+      "label": "根目錄"
+    },
+    {
+      "id": ".github",
+      "label": ".github"
+    },
+    {
+      "id": "scripts",
+      "label": "scripts"
+    },
+    {
+      "id": "src",
+      "label": "src"
+    },
+    {
+      "id": "tests",
+      "label": "tests"
+    }
+  ],
+  "connections": [
+    {
+      "from": "tests",
+      "to": ".",
+      "kind": "calls",
+      "count": 7,
+      "evidence": {
+        "path": "tests/kit.test.js",
+        "line": 12
+      }
+    },
+    {
+      "from": "tests",
+      "to": ".",
+      "kind": "imports",
+      "count": 5,
+      "evidence": {
+        "path": "tests/kit.test.js",
+        "line": 4
+      }
+    },
+    {
+      "from": "tests",
+      "to": "src",
+      "kind": "imports",
+      "count": 1,
+      "evidence": {
+        "path": "tests/kit.test.js",
+        "line": 6
+      }
+    }
+  ],
+  "annotations": [
+    {
+      "from": "scripts",
+      "to": ".",
+      "label": "將共用 token 轉成 CSS 尺寸",
+      "kind": "generate",
+      "state": "current",
+      "reason": "verified",
+      "evidence": {
+        "path": "scripts/sync-tokens.mjs",
+        "line": 7
+      }
+    },
+    {
+      "from": "tests",
+      "to": ".",
+      "label": "錄音測試使用已打包的公開入口",
+      "kind": "test",
+      "state": "current",
+      "reason": "verified",
+      "evidence": {
+        "path": "tests/recorder.test.js",
+        "line": 4
+      }
+    }
+  ]
+}

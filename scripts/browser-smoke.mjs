@@ -36,7 +36,19 @@ addEventListener('load', () => {
   catalog.getElementById('stop').click();
   const namedIcon = createIcon('mic', { label: 'Recording' });
   const icons = [...catalog.querySelectorAll('#icon-list svg')];
+  const language = catalog.getElementById('language');
+  language.value = 'zh-Hant';
+  language.dispatchEvent(new Event('change'));
+  const translated = catalog.getElementById('stop').textContent === '停止動畫';
+  const search = catalog.getElementById('filter');
+  search.value = 'ZOOM';
+  search.dispatchEvent(new Event('input'));
+  const matches = [...catalog.querySelectorAll('#icon-list li:not([hidden])')].map(item => item.textContent);
+  language.value = 'en';
+  language.dispatchEvent(new Event('change'));
   document.querySelector('output').textContent = JSON.stringify({
+    translated, matches, english: catalog.getElementById('stop').textContent,
+    prefersReduced: matchMedia('(prefers-reduced-motion: reduce)').matches,
     motions: names, stopped: preview.className === '',
     icons: icons.length === Object.keys(iconPaths).length && icons.every(svg =>
       svg.getAttribute('aria-hidden') === 'true' && svg.firstElementChild.getTotalLength() > 0),
@@ -65,11 +77,15 @@ try {
     args.push('http://127.0.0.1:' + server.address().port);
     const { stdout } = await promisify(execFile)(process.env.CHROME_BIN || 'chromium', args, { timeout: 30000 });
     const rendered = JSON.parse(stdout.match(/<output>([^<]*)<\/output>/)?.[1] || '{}');
-    assert.deepEqual(rendered, {
-      motions: reduced ? motionNames.map(() => 'none') : motionNames,
+    const { prefersReduced, ...controls } = rendered;
+    assert.equal(typeof prefersReduced, 'boolean');
+    if (reduced) assert.equal(prefersReduced, true);
+    assert.deepEqual(controls, {
+      translated: true, matches: ['zoom-in','zoom-out'], english: 'Stop animation',
+      motions: prefersReduced ? motionNames.map(() => 'none') : motionNames,
       stopped: true, icons: true, named: 'Recording', role: 'img', soundButtons: true,
       button: 'inline-flex', radius: '3px', hidden: 'none', dialog: true,
-      spinner: reduced ? 'none' : 'mc-rotate', legacyBusy: 'visible',
+      spinner: prefersReduced ? 'none' : 'mc-rotate', legacyBusy: 'visible',
     });
   }
   console.log('Verified CSS cascade, native dialog, hidden controls, spinner, preset catalog and reduced motion.');

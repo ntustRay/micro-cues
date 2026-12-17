@@ -52,7 +52,7 @@ import { actionButtonProps } from "micro-cues/action-button";
 
 ## Icons and motion presets
 
-[Browse the preset catalog](examples/presets.html). To try it from a checkout, run `python3 -m http.server 8000` at the repository root and open [the local preview](http://localhost:8000/examples/presets.html). Each sound has a play button. Select a motion to replay it on the star.
+[Browse the preset catalog](examples/presets.html). To try it from a checkout, run `python3 -m http.server 8000` at the repository root and open [the local preview](http://localhost:8000/examples/presets.html). Switch between English and Traditional Chinese or filter icons by name. Each sound has a play button. Select a motion to replay it on the star.
 
 `micro-cues/icons` exposes 78 outline icons for navigation, editing, media, collaboration, learning and data tools. The icons use a 24 × 24 viewBox and inherit the surrounding text color and size.
 
@@ -117,11 +117,11 @@ Import `cueNames` from `micro-cues/audio` to enumerate all 30 synthesized cues.
 ```js
 import { mountRecorder } from "micro-cues/recorder";
 
-const unmount = mountRecorder(document.querySelector("#practice"), { maxSeconds: 60 });
+const unmount = mountRecorder(document.querySelector("#practice"), { maxSeconds: 60, locale: "en" });
 // Call unmount() when leaving the exercise.
 ```
 
-The recorder requests permission after the user activates its record button and provides local playback with Traditional Chinese controls. It needs a secure browser context and support for getUserMedia and MediaRecorder. `beforeRecord` and `beforePlayback` let the application stop its own narration. `onBusyChange` follows the permission request and recording session. The widget releases microphone tracks after recording and releases the recording URL when a new clip replaces it or the widget is removed.
+The recorder requests permission after the user activates its record button and provides local playback in Traditional Chinese (default `zh-TW`), English (`en`) or Japanese (`ja`). The language applies to the countdown, accessible names and feedback too. Canceling while permission is pending abandons the request in the widget. The browser may still show its prompt, but a late grant is immediately released. Delete a clip to revoke its playback URL and return focus to the record button. It needs a secure browser context and support for getUserMedia and MediaRecorder. `beforeRecord` and `beforePlayback` let the application stop its own narration. `onBusyChange` follows the permission request and recording session. The widget releases microphone tracks after recording and releases the recording URL when a new clip replaces it or the widget is removed.
 
 ## Static and offline apps
 
@@ -132,3 +132,7 @@ The installed package contains standalone `ui.css`, `action-button.js`, `audio.j
 The recorder source in `src/recorder.js` uses `camera-microphone-kit` to request and release the microphone. Run `npm run build:recorder` after editing it to refresh the standalone module for static apps.
 
 With Node.js 22 or newer, run `npm ci`, then `npm test` for the module and recorder tests and `npm run test:browser` for the CSS smoke test. Set `CHROME_BIN` to the path of a Chromium browser when needed. After editing the dimensions or notification sound source, run `npm run generate` and commit the generated assets. `npm pack --dry-run` lists the public files.
+
+## 開發導覽
+
+[專案架構與程式流程](agents/architecture/README.md) · [Agent 開發規則](AGENTS.md) · [專案待辦](TODO.md)
