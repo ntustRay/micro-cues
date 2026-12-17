@@ -1,6 +1,6 @@
 {
   "name": "micro-cues",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "Shared, framework-independent UI styles, interaction feedback and opt-in browser audio.",
   "type": "module",
   "exports": {
